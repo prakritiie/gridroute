@@ -52,7 +52,7 @@ function Overview({ kpis, history }: { kpis: Kpis | null; history: Kpis[] }) {
     <section className="section">
       <div className="section__head">
         <h2>Overview</h2>
-        <span className="muted">Last 5 min</span>
+        <span className="muted">Last {DEMO ? 10 : 5} min</span>
       </div>
       <div className="metrics">
         {METRICS.map((m) => (
@@ -108,7 +108,7 @@ function Integrity({ kpis }: { kpis: Kpis | null }) {
 }
 
 /* ─────────────────────────────── hex details ─────────────────────────────── */
-function HexDetails({ cell, res, onClose }: { cell: Cell; res: Resolution; onClose: () => void }) {
+function HexDetails({ cell, res, windowMin, onClose }: { cell: Cell; res: Resolution; windowMin: number; onClose: () => void }) {
   return (
     <section className="section">
       <div className="section__head">
@@ -118,7 +118,7 @@ function HexDetails({ cell, res, onClose }: { cell: Cell; res: Resolution; onClo
       <code className="hexid">{cell[0]}</code>
       <dl className="kv">
         <div><dt><i style={{ background: SERIES.supply }} />Available drivers</dt><dd>{num(cell[1])}</dd></div>
-        <div><dt><i style={{ background: SERIES.demand }} />Requests · 5 min</dt><dd>{num(cell[2])}</dd></div>
+        <div><dt><i style={{ background: SERIES.demand }} />Requests · {windowMin} min</dt><dd>{num(cell[2])}</dd></div>
         <div><dt>H3 resolution</dt><dd>{res}</dd></div>
       </dl>
     </section>
@@ -126,13 +126,13 @@ function HexDetails({ cell, res, onClose }: { cell: Cell; res: Resolution; onClo
 }
 
 /* ─────────────────────────────── sidebar ─────────────────────────────── */
-export function Sidebar({ kpis, history, cell, res, onClose, top }: {
-  kpis: Kpis | null; history: Kpis[]; cell: Cell | null; res: Resolution; onClose: () => void; top?: ReactNode;
+export function Sidebar({ kpis, history, cell, res, windowMin, onClose, top }: {
+  kpis: Kpis | null; history: Kpis[]; cell: Cell | null; res: Resolution; windowMin: number; onClose: () => void; top?: ReactNode;
 }) {
   return (
     <aside className="sidebar" aria-label="Metrics">
       {top}
-      {cell && <HexDetails cell={cell} res={res} onClose={onClose} />}
+      {cell && <HexDetails cell={cell} res={res} windowMin={windowMin} onClose={onClose} />}
       <Overview kpis={kpis} history={history} />
       <Integrity kpis={kpis} />
       <Pipeline />

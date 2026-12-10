@@ -51,6 +51,8 @@ export default function Dashboard() {
   // Live values for the hovered hex; hidden once it's gone from the frame (e.g. after a resolution change)
   const hovered = hover ? cells.find((c) => c[0] === hover.id) : undefined;
 
+  const windowMin = Math.round((ops.hexes?.window_s ?? 300) / 60);
+
   // Legend domain from the current frame, re-chosen only when the layer/res changes or values drift
   // out of range, so colours stay comparable from frame to frame.
   const [max, setMax] = useState({ key: "", value: 5 });
@@ -74,7 +76,7 @@ export default function Dashboard() {
 
       {view === "eval" ? (
         <aside className="sidebar" aria-label="Evaluation"><Evaluation /></aside>
-      ) : <Sidebar kpis={ops.kpis} history={ops.history} cell={selected} res={res} onClose={() => setSelectedId(null)}
+      ) : <Sidebar kpis={ops.kpis} history={ops.history} cell={selected} res={res} windowMin={windowMin} onClose={() => setSelectedId(null)}
         top={explainId ? <ExplainPanel explain={shown?.data ?? null} error={shown?.error ?? null}
           onClose={() => setExplainId(null)} /> : null} />}
 
@@ -92,7 +94,7 @@ export default function Dashboard() {
         {hover && hovered && (
           <div className="tooltip" style={{ left: hover.x, top: hover.y }}>
             <div className="tooltip__row"><span>Drivers</span><b>{num(hovered[1])}</b></div>
-            <div className="tooltip__row"><span>Requests · 5 min</span><b>{num(hovered[2])}</b></div>
+            <div className="tooltip__row"><span>Requests · {windowMin} min</span><b>{num(hovered[2])}</b></div>
           </div>
         )}
         <div className="map__legend">

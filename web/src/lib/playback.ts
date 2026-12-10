@@ -22,7 +22,7 @@ export interface Scenario {
 
 /** sim/playback.py (the fields the dashboard reads) */
 interface Recording {
-  meta: { day: string; start: string; window_s: number };
+  meta: { day: string; start: string; window_s: number; speed: number };
   frame_sim_s: number;
   cells: string[];
   frames: { s: number; c: number[]; k: Omit<Kpis, "t" | "audited_at"> }[];
@@ -123,14 +123,22 @@ export function usePlayback(): OpsState & { playback: PlaybackControls } {
       r8.set(parents[ci], [v[0] + s, v[1] + d]);
     }
     const toCells = (m: Map<string, [number, number]>) => [...m].map(([c, [s, d]]) => [c, s, d] as Cell);
-    return { t: simMs(rec, f.s), window_s: 300, res: { "9": r9, "8": toCells(r8) } };
+    // counted over 300 real seconds while recording, which is speed x as long on the replay clock
+    return { t: simMs(rec, f.s), window_s: 300 * rec.meta.speed, res: { "9": r9, "8": toCells(r8) } };
   }, [rec, frameIdx, parents]);
 
+  // Per-minute counts were taken per real minute while the replay ran at speed x: convert to replay minutes
   const history: Kpis[] = useMemo(() => {
     if (!rec || frameIdx < 0) return [];
     // the last 10 sim-minutes of KPI frames, the sparklines' window
     const from = Math.max(0, frameIdx - Math.round(600 / rec.frame_sim_s));
-    return rec.frames.slice(from, frameIdx + 1).map((f) => ({ ...f.k, t: simMs(rec, f.s), audited_at: simMs(rec, f.s) } as Kpis));
+    const perMin = (n: number) => n / rec.meta.speed;
+    return rec.frames.slice(from, frameIdx + 1).map((f) => ({
+      ...f.k,
+      requests_per_min: perMin(f.k.requests_per_min), matched_per_min: perMin(f.k.matched_per_min),
+      completed_per_min: perMin(f.k.completed_per_min), unmatched_per_min: perMin(f.k.unmatched_per_min),
+      t: simMs(rec, f.s), audited_at: simMs(rec, f.s),
+    } as Kpis));
   }, [rec, frameIdx]);
 
   const simClock = rec ? (() => {
