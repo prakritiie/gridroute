@@ -32,7 +32,10 @@ function Body({ e }: { e: Explain }) {
   const max = Math.max(...cands.map((c) => c.cost), 1);
   const chosen = cands.find((c) => c.driver === e.chosen);
   const nearest = [...e.candidates].sort((a, b) => a.dist_m - b.dist_m)[0];
-  const notNearest = byTime && nearest && chosen && nearest.driver !== chosen.driver;
+  // OSRM missed its time budget: the seconds come from the B3 baseline, not the model
+  const b3 = byTime && e.fallback;
+  const fasterThanNearest = byTime && !b3 && nearest && chosen && nearest.driver !== chosen.driver
+    && chosen.cost < nearest.cost;
   return (
     <>
       <div className="explain__meta">
@@ -40,7 +43,7 @@ function Body({ e }: { e: Explain }) {
         <span className="chip">{POLICY[e.policy] ?? e.policy}</span>
         {e.model && <span className="chip">ETA {e.model}</span>}
         {e.fallback && (
-          <span className="badge badge--warn"><AlertTriangle size={12} strokeWidth={2.25} /> B3 fallback</span>
+          <span className="badge badge--warn"><AlertTriangle size={12} strokeWidth={2.25} /> {byTime ? "B3 fallback" : "No ETA model · distance"}</span>
         )}
       </div>
       <p className="explain__lede">
@@ -48,7 +51,7 @@ function Body({ e }: { e: Explain }) {
           <>
             Driver <b>{e.chosen.toUpperCase()}</b>{" "}
             {byTime ? <>predicted <b>{dur(chosen.cost)}</b> to the pickup</> : <><b>{num(chosen.dist_m)} m</b> away</>}
-            {notNearest && (
+            {fasterThanNearest && (
               <> — not the nearest ({nearest.driver.toUpperCase()}, {num(nearest.dist_m)} m), but faster by road</>
             )}
             .
@@ -61,7 +64,7 @@ function Body({ e }: { e: Explain }) {
             <th>Driver</th>
             <th>Straight</th>
             {byTime && <th>OSRM</th>}
-            {byTime && <th>Model</th>}
+            {byTime && <th>{b3 ? "B3" : "Model"}</th>}
             <th aria-label="Cost">{byTime ? "Cost" : "Cost (m)"}</th>
           </tr>
         </thead>
@@ -84,10 +87,12 @@ function Body({ e }: { e: Explain }) {
         </tbody>
       </table>
       <p className="footnote">
-        {byTime
-          ? "OSRM = free-flow road time; Model = learned ETA (traffic, area, hour). Lowest cost wins"
-          : "Cost = straight-line metres; nearest driver wins"}
-        {e.policy.startsWith("batch") ? ", jointly for the whole 2 s batch." : "."}{" "}
+        {!byTime ? "Cost = straight-line metres"
+          : b3 ? "OSRM timed out, so B3 (distance ÷ historical speed) supplied the seconds"
+            : "OSRM = free-flow road time; Model = LightGBM estimate for this area and hour"}
+        {e.policy.startsWith("batch")
+          ? ". The 2 s batch minimises the total, so a rider may not get their own lowest cost."
+          : ". Lowest cost wins."}{" "}
         {e.sim_time ? `Sim time ${e.sim_time.replace("T", " ")}.` : `Matched ${clock(e.t)}.`}
       </p>
     </>

@@ -2,9 +2,9 @@
 
 A static build of the dashboard that plays a recorded replay. It needs no backend, so it can be hosted for
 free on Vercel. A visitor sees the real dispatch system's output for Tuesday 7 June 2016, 07:00–09:00
-(20% of real yellow-cab requests, 1,600 drivers). They can switch repositioning off and on, scrub the
-timeline, change hex size and map layer, and compare every recorded run in the policy lab. Chaos, new
-experiments and match explanations need the running system.
+(20% of real yellow-cab requests, 1,600 drivers, batch matching on the ETA model). They can scrub the timeline,
+change hex size and map layer, and read the recorded results under Evaluation. Match explanations need the
+running system. The dashboard plays only `off.json` (repositioning off).
 
 ## 1. Record (needs the full stack and the data)
 

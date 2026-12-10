@@ -7,7 +7,7 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
   title: "GridRoute Dispatch",
-  description: "Live H3 ride-dispatch console: supply, demand and every match, with zero double-bookings.",
+  description: "H3 ride dispatch with Redis Streams, atomic Lua claims and a LightGBM ETA model.",
 };
 
 export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark" };

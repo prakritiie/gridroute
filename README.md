@@ -4,7 +4,7 @@
 67 million real New York taxi trips.**
 
 **[▶ Try the live demo](https://gridroute.vercel.app)**: a recorded morning rush hour, playable in the browser
-with no install. Switch repositioning off and on and watch unserved riders drop.
+with no install: batch matching on the ETA model, with recorded results under Evaluation.
 
 ![GridRoute dispatch console replaying the 7 June 2016 morning peak](docs/img/hero.jpg)
 
@@ -77,18 +77,15 @@ These claims are tested in CI and audited live every 10 seconds:
 | The system heals itself | Silent drivers leave search within 30 s; offers and trips held by vanished drivers are reclaimed; the simulator survives gateway restarts and laptop sleep |
 | The core is fast, measured fairly | [Benchmarks](docs/benchmarks.md) against Redis GEO and PostGIS on real positions, 1k → 100k drivers. H3 is the fastest writer (24–38k updates/s) and beats Redis GEO lookups at 100k drivers (4.6 ms p50). PostGIS wins pure lookup at high density. |
 
-## Explore the console
+## The console
 
-| Live | Policy lab |
-|---|---|
-| ![Why this driver: candidates with straight-line distance, OSRM time and model ETA](docs/img/explain.jpg) | ![Comparing R0, R3 and R4 side by side](docs/img/lab.jpg) |
+![Why this driver: candidates with straight-line distance, OSRM time and model ETA](docs/img/explain.jpg)
 
-- **Live.** Supply, demand, imbalance or the 15-minute forecast per hex at three sizes, with KPIs and the live audit.
-  Click any match to see **why that driver** won.
-- **Policy lab.** Queue a replay of any June 2016 window with any policy. The runner pauses the demo, replays real
-  demand through the live system and records it. Compare up to four runs and export them to CSV.
-- **Chaos.** Silence drivers in an area, burst demand ×10, or deliver pings out of order, then watch recovery while
-  the double-booking counter stays at 0.
+- **Live.** Drivers or requests per H3 hex (resolution 9 or 8), KPIs and the live audit. With the stack running,
+  click any match to see **why that driver** won.
+- **Evaluation.** ETA error against the three baselines, and dispatch replay results (R0–R3).
+
+Policy replays and chaos commands have no screen in the console; they run through `POST /runs` and `POST /chaos`.
 
 ## Run it
 
@@ -139,7 +136,7 @@ MapLibre, Vercel, GitHub Actions.
 | [ml/](ml) | GPU training, evaluation against baselines, model registry |
 | [data/](data) | download, cleaning, data card, congestion factors |
 | [eval/](eval), [bench/](bench) | results report; H3 vs Redis GEO vs PostGIS benchmarks |
-| [web/](web) | the console (live, policy lab, chaos) and the static demo build |
+| [web/](web) | the console (live, evaluation) and the static demo build |
 | [docs/](docs) | design, results, benchmarks, data and model cards |
 
 Trip data: NYC Taxi & Limousine Commission 2016 Yellow Taxi Trip Data via NYC Open Data

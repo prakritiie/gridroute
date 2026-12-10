@@ -3,30 +3,16 @@
 import { WifiOff } from "lucide-react";
 
 import { num } from "@/lib/format";
-import { DEMAND_RAMP, IMBALANCE_RAMP, SUPPLY_RAMP, rgbCss, type Layer } from "@/lib/palette";
+import { DEMAND_RAMP, SUPPLY_RAMP, rgbCss, type Layer } from "@/lib/palette";
 
-export function Legend({ layer, max, windowS, slot }: {
-  layer: Layer; max: number; windowS: number | null; slot?: string | null;
-}) {
-  if (layer === "imbalance") {
-    return (
-      <figure className="legend">
-        <figcaption>Riders vs. drivers</figcaption>
-        <div className="legend__bar">
-          {IMBALANCE_RAMP.map((c, i) => <span key={i} style={{ background: rgbCss(c) }} />)}
-        </div>
-        <div className="legend__ends"><span>More drivers</span><span>Balanced</span><span>More riders</span></div>
-      </figure>
-    );
-  }
+export function Legend({ layer, max, windowS }: { layer: Layer; max: number; windowS: number | null }) {
   const ramp = layer === "supply" ? SUPPLY_RAMP : DEMAND_RAMP;
   const step = max / ramp.length;
   return (
     <figure className="legend">
       <figcaption>
         {layer === "supply" ? "Available drivers per hex"
-          : layer === "forecast" ? `Expected requests per hex · ${slot ?? "this 15 min"}`
-            : `Requests per hex · last ${Math.round((windowS ?? 300) / 60)} min`}
+          : `Requests per hex · last ${Math.round((windowS ?? 300) / 60)} min`}
       </figcaption>
       <div className="legend__bar">
         {ramp.map((c, i) => <span key={i} style={{ background: rgbCss(c) }} />)}

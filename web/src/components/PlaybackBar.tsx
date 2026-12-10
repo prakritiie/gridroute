@@ -12,22 +12,14 @@ function mmss(s: number) {
 
 /** Transport controls for the static demo: scenario, play/pause, scrubber, speed. */
 export function PlaybackBar({ p }: { p: PlaybackControls }) {
-  const on = p.scenarios.find((s) => s.key === p.scenario);
+  const on = p.scenario;
   return (
     <div className="pbar" role="group" aria-label="Replay controls">
       <div className="pbar__top">
         <span className="pbar__title">
           Recorded replay · {on ? new Date(`${on.day}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" }) : ""}
-          {" "}2016 · 20% of real requests, {on?.drivers?.toLocaleString() ?? "1,600"} drivers
+          {" "}2016 · 20% of real requests, {on?.drivers?.toLocaleString() ?? "1,600"} simulated drivers · batch + ETA model
         </span>
-        <div className="seg seg--sm" role="radiogroup" aria-label="Repositioning">
-          {p.scenarios.map((s) => (
-            <button key={s.key} role="radio" aria-checked={p.scenario === s.key}
-              className={p.scenario === s.key ? "is-active" : ""} onClick={() => p.setScenario(s.key)}>
-              {s.label}
-            </button>
-          ))}
-        </div>
       </div>
       <div className="pbar__row">
         <button className="pbar__play" onClick={() => p.setPlaying(!p.playing)} aria-label={p.playing ? "Pause" : "Play"}>
